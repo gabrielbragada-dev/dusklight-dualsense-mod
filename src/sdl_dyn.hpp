@@ -21,6 +21,9 @@ struct SdlApi {
     decltype(&SDL_GetAudioPlaybackDevices) GetAudioPlaybackDevices = nullptr;
     decltype(&SDL_GetAudioDeviceName) GetAudioDeviceName = nullptr;
     decltype(&SDL_GetAudioDeviceFormat) GetAudioDeviceFormat = nullptr;
+    // Private instance only: nothing else pumps its events.
+    decltype(&SDL_PumpEvents) PumpEvents = nullptr;
+    decltype(&SDL_FlushEvents) FlushEvents = nullptr;
     decltype(&SDL_OpenAudioDeviceStream) OpenAudioDeviceStream = nullptr;
     decltype(&SDL_ResumeAudioStreamDevice) ResumeAudioStreamDevice = nullptr;
     decltype(&SDL_PutAudioStreamData) PutAudioStreamData = nullptr;

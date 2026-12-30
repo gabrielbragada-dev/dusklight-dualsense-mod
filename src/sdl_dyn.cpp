@@ -164,6 +164,8 @@ const char* sdl_load(const char* native_dir) {
     if (g_lib == nullptr) {
         return hostGamepad ? "game SDL (no audio)" : "unavailable (no SDL3 library found)";
     }
+    sdl.PumpEvents = reinterpret_cast<decltype(sdl.PumpEvents)>(lib_sym("SDL_PumpEvents"));
+    sdl.FlushEvents = reinterpret_cast<decltype(sdl.FlushEvents)>(lib_sym("SDL_FlushEvents"));
     if (!load_audio(lib_sym) || !sdl.InitSubSystem(SDL_INIT_AUDIO)) {
         sdl.OpenAudioDeviceStream = nullptr;
     }

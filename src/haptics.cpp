@@ -526,6 +526,12 @@ bool is_dualsense_name(const char* name) {
 }
 
 void poll_device() {
+    // SDL only removes unplugged audio devices while events are pumped. The private instance has no
+    // event loop of its own, so without this a replugged controller is never reopened.
+    if (sdl.PumpEvents != nullptr && sdl.FlushEvents != nullptr) {
+        sdl.PumpEvents();
+        sdl.FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
+    }
     int count = 0;
     SDL_AudioDeviceID* ids = sdl.GetAudioPlaybackDevices(&count);
     SDL_AudioDeviceID found = 0;
