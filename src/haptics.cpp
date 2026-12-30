@@ -586,13 +586,26 @@ void poll_device() {
 ModResult haptics_init(const char* native_dir, ModError* error) {
     const char* source = sdl_load(native_dir);
 
-    g_dsp.channelAux = static_cast<dusk::audio::ChannelAuxData*>(resolve("dusk::audio::ChannelAux"));
-    g_dsp.masterVolume = static_cast<f32*>(resolve("dusk::audio::MasterVolume"));
-    g_dsp.prevMasterVolume = static_cast<f32*>(resolve("dusk::audio::PrevMasterVolume"));
-    g_dsp.enableReverb = static_cast<bool*>(resolve("dusk::audio::EnableReverb"));
-    g_dsp.enableHrtf = static_cast<bool*>(resolve("dusk::audio::EnableHrtf"));
-    g_dsp.dumpAudio = static_cast<bool*>(resolve("dusk::audio::DumpAudio"));
-    g_dsp.outChannelCount = static_cast<u8*>(resolve("dusk::audio::OutChannelCount"));
+#ifdef _MSC_VER
+    // Windows: the symbol manifest lists global variables only by their decorated names.
+    const auto data = [](const char*, const char* msvc) { return resolve(msvc); };
+#else
+    const auto data = [](const char* plain, const char*) { return resolve(plain); };
+#endif
+    g_dsp.channelAux = static_cast<dusk::audio::ChannelAuxData*>(
+        data("dusk::audio::ChannelAux", "?ChannelAux@audio@dusk@@3PAUChannelAuxData@12@A"));
+    g_dsp.masterVolume = static_cast<f32*>(
+        data("dusk::audio::MasterVolume", "?MasterVolume@audio@dusk@@3MA"));
+    g_dsp.prevMasterVolume = static_cast<f32*>(
+        data("dusk::audio::PrevMasterVolume", "?PrevMasterVolume@audio@dusk@@3MA"));
+    g_dsp.enableReverb = static_cast<bool*>(
+        data("dusk::audio::EnableReverb", "?EnableReverb@audio@dusk@@3_NA"));
+    g_dsp.enableHrtf = static_cast<bool*>(
+        data("dusk::audio::EnableHrtf", "?EnableHrtf@audio@dusk@@3_NA"));
+    g_dsp.dumpAudio = static_cast<bool*>(
+        data("dusk::audio::DumpAudio", "?DumpAudio@audio@dusk@@3_NA"));
+    g_dsp.outChannelCount = static_cast<u8*>(
+        data("dusk::audio::OutChannelCount", "?OutChannelCount@audio@dusk@@3EA"));
 #ifdef _MSC_VER
     g_dsp.lock = reinterpret_cast<void (*)(void*)>(resolve("??0JASCriticalSection@@QEAA@XZ"));
     g_dsp.unlock = reinterpret_cast<void (*)(void*)>(resolve("??1JASCriticalSection@@QEAA@XZ"));
